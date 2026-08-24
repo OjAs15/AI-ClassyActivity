@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attribution Lab — GenAI & Business Impact</title>
+<style>
+:root{
+  --bg:#050811;
+  --panel:#0b1020;
+  --panel2:#11182c;
+  --line:rgba(150,180,255,.15);
+  --text:#eef4ff;
+  --muted:#8e9bb8;
+  --cyan:#54e7ff;
+  --violet:#a88bff;
+  --pink:#ff76c8;
+  --amber:#ffc857;
+  --green:#48e0a5;
+  --red:#ff6f8f;
+  --shadow:0 18px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+  radial-gradient(900px 600px at 10% -5%,rgba(84,231,255,.10),transparent 55%),
+  radial-gradient(900px 700px at 95% 10%,rgba(168,139,255,.12),transparent 55%),
+  var(--bg);color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+a{color:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
+
+header{
+  position:sticky;top:0;z-index:40;
+  height:72px;padding:0 26px;display:flex;align-items:center;gap:28px;
+  background:rgba(5,8,17,.80);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:240px}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  box-shadow:0 0 32px rgba(84,231,255,.28);
+  position:relative;overflow:hidden;
+}
+.brand-mark:after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.6);border-radius:7px;transform:rotate(45deg)}
+.brand h1{font-size:13px;letter-spacing:2px;margin:0;font-weight:800}
+.brand p{font-size:9px;letter-spacing:1.5px;color:var(--muted);margin:3px 0 0}
+nav{display:flex;gap:4px;overflow:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:9px 11px;border-radius:10px;font-size:11px;white-space:nowrap;
+}
+.nav-btn.active,.nav-btn:hover{color:var(--text);border-color:var(--line);background:rgba(255,255,255,.035)}
+.nav-btn.active{box-shadow:inset 0 -2px 0 var(--cyan)}
+
+main{max-width:1260px;margin:auto;padding:34px 22px 110px}
+section{padding:52px 0;position:relative}
+.hero{min-height:620px;display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);font-weight:800}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green);animation:pulse 1.5s infinite}
+.hero h2{font-size:clamp(42px,6vw,82px);line-height:.98;letter-spacing:-4px;margin:18px 0}
+.hero h2 span{background:linear-gradient(100deg,var(--text),#b8c8ff 35%,var(--cyan) 72%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16px;line-height:1.65;max-width:650px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--text);
+  padding:11px 15px;border-radius:12px;font-weight:700;font-size:11px;
+  transition:.2s transform,.2s border-color,.2s background;
+}
+.btn:hover{transform:translateY(-2px);border-color:rgba(84,231,255,.5)}
+.btn.primary{background:linear-gradient(135deg,rgba(84,231,255,.16),rgba(168,139,255,.16));border-color:rgba(84,231,255,.35);color:var(--cyan)}
+.btn.warn{color:var(--amber);border-color:rgba(255,200,87,.35)}
+.hero-orbit{height:510px;position:relative;display:grid;place-items:center}
+.orbit-core{
+  width:210px;height:210px;border-radius:50%;
+  border:1px solid rgba(84,231,255,.35);
+  background:radial-gradient(circle at 35% 30%,rgba(84,231,255,.18),rgba(168,139,255,.08) 45%,rgba(255,255,255,.02));
+  box-shadow:0 0 90px rgba(84,231,255,.10),inset 0 0 55px rgba(168,139,255,.08);
+  display:grid;place-items:center;text-align:center;position:relative;
+  animation:float 5s ease-in-out infinite;
+}
+.orbit-core b{font-size:40px;letter-spacing:-2px}
+.orbit-core span{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.ring{position:absolute;border:1px dashed rgba(255,255,255,.13);border-radius:50%;animation:spin 22s linear infinite}
+.r1{width:330px;height:330px}.r2{width:455px;height:455px;animation-duration:30s;animation-direction:reverse}
+.node{
+  position:absolute;padding:10px 12px;border:1px solid var(--line);
+  background:rgba(9,14,28,.88);backdrop-filter:blur(9px);border-radius:12px;
+  min-width:132px;box-shadow:var(--shadow);animation:rise .8s both;
+}
+.node b{font-size:10px;display:block}.node span{font-size:9px;color:var(--muted)}
+.n1{top:12%;left:8%}.n2{top:6%;right:6%}.n3{bottom:11%;left:3%}.n4{bottom:6%;right:10%}
+.n5{top:44%;right:-1%}.n6{top:45%;left:-1%}
+
+.case-grid,.three-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.two-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.card{
+  border:1px solid var(--line);background:linear-gradient(145deg,rgba(13,19,37,.94),rgba(8,12,24,.94));
+  border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(84,231,255,.025),transparent 40%,rgba(168,139,255,.035))}
+.card h3{margin:0 0 10px;font-size:14px;letter-spacing:.3px}
+.mini{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.case-stat{font-size:38px;font-weight:850;letter-spacing:-2px;margin:8px 0}
+.case-stat.cyan{color:var(--cyan)}.case-stat.amber{color:var(--amber)}.case-stat.pink{color:var(--pink)}
+.small{font-size:11px;color:var(--muted);line-height:1.55}
+.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.5px;border:1px solid}
+.badge.cyan{color:var(--cyan);border-color:rgba(84,231,255,.32);background:rgba(84,231,255,.07)}
+.badge.green{color:var(--green);border-color:rgba(72,224,165,.32);background:rgba(72,224,165,.07)}
+.badge.amber{color:var(--amber);border-color:rgba(255,200,87,.32);background:rgba(255,200,87,.07)}
+.badge.red{color:var(--red);border-color:rgba(255,111,143,.32);background:rgba(255,111,143,.07)}
+
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:18px}
+.section-head h2{font-size:30px;letter-spacing:-1.5px;margin:5px 0}
+.section-head p{color:var(--muted);font-size:11px;max-width:560px;line-height:1.6}
+
+.matrix-wrap{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.matrix{
+  display:grid;grid-template-columns:42px repeat(2,1fr);grid-template-rows:42px repeat(2,1fr);
+  min-height:470px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(7,11,22,.7);
+}
+.axis{display:grid;place-items:center;color:var(--muted);font-size:10px;letter-spacing:1.3px;text-transform:uppercase}
+.axis.y{writing-mode:vertical-rl;transform:rotate(180deg);border-right:1px solid var(--line)}
+.axis.x{border-bottom:1px solid var(--line)}
+.cell{
+  position:relative;padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  transition:.25s transform,.25s background,.25s box-shadow;cursor:pointer;
+}
+.cell:hover,.cell.selected{transform:scale(.985);background:rgba(84,231,255,.055);box-shadow:inset 0 0 0 1px rgba(84,231,255,.3)}
+.cell strong{font-size:12px}.cell .num{position:absolute;right:10px;top:8px;color:rgba(255,255,255,.18);font-size:28px;font-weight:900}
+.cell .rule{font-size:10px;color:var(--muted);line-height:1.55;margin-top:10px}
+.q1{background:linear-gradient(135deg,rgba(72,224,165,.06),transparent)} 
+.q2{background:linear-gradient(135deg,rgba(84,231,255,.06),transparent)}
+.q3{background:linear-gradient(135deg,rgba(255,200,87,.06),transparent)}
+.q4{background:linear-gradient(135deg,rgba(255,111,143,.07),transparent)}
+.detail{
+  border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(12,17,32,.78);
+  min-height:470px;display:flex;flex-direction:column
+}
+.detail .big{font-size:25px;letter-spacing:-1px;margin:8px 0}
+.detail ul{margin:10px 0 0;padding-left:17px;color:var(--muted);font-size:10.5px;line-height:1.65}
+.reco{margin-top:auto;border:1px solid rgba(84,231,255,.18);background:rgba(84,231,255,.04);padding:12px;border-radius:12px;font-size:10px;line-height:1.55}
+
+.attr-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.slider-card label{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+.value{font-size:28px;font-weight:850;color:var(--cyan)}
+.example-list{display:grid;gap:8px;margin-top:12px}
+.example{
+  border:1px solid var(--line);padding:11px;border-radius:12px;display:grid;grid-template-columns:86px 1fr;
+  gap:10px;align-items:center;transition:.2s;
+}
+.example:hover{border-color:rgba(84,231,255,.28);transform:translateX(3px)}
+.example .score{font-size:20px;font-weight:800}.example p{margin:0;font-size:10px;color:var(--muted);line-height:1.5}
+
+.internal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.matrix-table{width:100%;border-collapse:collapse;font-size:10px}
+.matrix-table th,.matrix-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.matrix-table th{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.risk-high{color:var(--red)}.risk-med{color:var(--amber)}.risk-low{color:var(--green)}
+
+.stake-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stake{padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.03),rgba(255,255,255,.015));position:relative;overflow:hidden}
+.stake .icon{font-size:26px}.stake h3{margin:8px 0 5px}.stake p{font-size:10px;color:var(--muted);line-height:1.55}
+.meter{height:8px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .6s}
+.scoreline{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+
+.playground{display:grid;grid-template-columns:.82fr 1.18fr;gap:16px}
+.controls{display:grid;gap:10px}
+.ctrl{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.ctrl label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.ctrl b{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.kpi{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.kpi b{display:block;font-size:23px}.kpi span{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.cascade{position:relative;min-height:400px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:center;height:100%;position:relative}
+.flow:before{
+  content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),var(--pink),transparent);
+  box-shadow:0 0 14px rgba(84,231,255,.25);
+}
+.flow-node{
+  position:relative;z-index:1;border:1px solid var(--line);border-radius:15px;
+  background:rgba(9,13,25,.95);padding:14px 10px;text-align:center;
+  transition:.25s transform,.25s border-color,.25s box-shadow;
+}
+.flow-node.active{transform:translateY(-7px);border-color:rgba(84,231,255,.5);box-shadow:0 0 26px rgba(84,231,255,.12)}
+.flow-node b{display:block;font-size:11px}.flow-node span{display:block;font-size:8px;color:var(--muted);margin-top:4px}
+.flow-pulse{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--cyan);top:calc(50% - 4px);left:8%;animation:travel 3.4s linear infinite;box-shadow:0 0 14px var(--cyan)}
+
+.statement{margin-top:12px;border:1px solid rgba(72,224,165,.18);background:rgba(72,224,165,.035);padding:13px;border-radius:13px;font-size:10px;line-height:1.6;color:#c9f8e5}
+.statement b{color:var(--green)}
+
+.footer{
+  text-align:center;padding:28px 10px;color:var(--muted);font-size:9px;line-height:1.6
+}
+.reveal{opacity:0;transform:translateY(22px)}.reveal.show{animation:rise .65s ease forwards}
+.particle{position:fixed;width:2px;height:2px;background:rgba(255,255,255,.7);border-radius:50%;pointer-events:none;animation:drift linear infinite}
+
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.45}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes travel{0%{left:8%;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:92%;opacity:0}}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),-120vh,0)}}
+
+@media(max-width:1000px){
+  .hero{grid-template-columns:1fr}.hero-orbit{height:470px}
+  .matrix-wrap,.two-grid,.playground{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  header{padding:0 12px;height:64px}.brand{min-width:auto}.brand p{display:none}.brand h1{font-size:11px}
+  nav{display:none}
+  main{padding:20px 12px 80px}
+  section{padding:36px 0}
+  .hero h2{font-size:48px;letter-spacing:-2.6px}
+  .case-grid,.three-grid,.stake-grid,.attr-row,.internal{grid-template-columns:1fr}
+  .matrix{min-height:560px}
+  .hero-orbit{transform:scale(.85);margin:-30px 0}
+  .flow{grid-template-columns:repeat(2,1fr);height:auto;gap:10px}.flow:before{display:none}.flow-pulse{display:none}
+}
+
+/* ===== v2 interactive upgrades ===== */
+.matrix .cell{overflow:hidden;isolation:isolate}
+.matrix .cell:before{
+  content:"";position:absolute;inset:-35%;opacity:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(84,231,255,.24),transparent 38%);
+  transition:opacity .25s;z-index:-1;
+}
+.matrix .cell:hover:before,.matrix .cell.selected:before{opacity:1}
+.matrix .cell:after{
+  content:"EXPLORE";position:absolute;right:13px;bottom:12px;
+  font-size:8px;letter-spacing:1.3px;color:var(--cyan);opacity:0;
+  transform:translateY(5px);transition:.25s
+}
+.matrix .cell:hover:after,.matrix .cell.selected:after{opacity:.9;transform:none}
+.matrix .cell:hover .num,.matrix .cell.selected .num{color:rgba(84,231,255,.32);transform:scale(1.14)}
+.matrix .num{transition:.25s}
+.matrix .cell.selected{background:linear-gradient(135deg,rgba(84,231,255,.12),rgba(168,139,255,.06))}
+.matrix .cell.selected strong{color:#fff}
+.matrix .cell .signal{
+  position:absolute;width:7px;height:7px;border-radius:50%;right:12px;top:12px;
+  background:var(--cyan);box-shadow:0 0 16px var(--cyan);animation:pulse 1.2s infinite;
+}
+
+.stakeholder-matrix{
+  display:grid;grid-template-columns:170px repeat(3,1fr);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:rgba(7,11,22,.72);box-shadow:var(--shadow)
+}
+.sm-head,.sm-side,.sm-cell{
+  padding:15px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.sm-head{
+  background:rgba(255,255,255,.03);font-size:9px;letter-spacing:1.3px;
+  color:var(--muted);text-transform:uppercase
+}
+.sm-side{font-size:11px;font-weight:800;background:rgba(255,255,255,.018)}
+.sm-cell{
+  position:relative;min-height:122px;transition:.25s;background:rgba(255,255,255,.01);
+}
+.sm-cell:hover{background:rgba(84,231,255,.07);transform:translateZ(0)}
+.sm-cell b{font-size:18px;display:block;margin-bottom:5px}
+.sm-cell span{font-size:9px;color:var(--muted);line-height:1.45;display:block}
+.sm-cell .heat{
+  position:absolute;left:15px;right:15px;bottom:13px;height:5px;border-radius:99px;
+  background:rgba(255,255,255,.05);overflow:hidden
+}
+.sm-cell .heat i{display:block;height:100%;width:0;transition:width .7s;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.sm-cell.client i{background:linear-gradient(90deg,var(--cyan),#77f2ff)}
+.sm-cell.team i{background:linear-gradient(90deg,var(--green),#8df5cd)}
+.sm-cell.mgmt i{background:linear-gradient(90deg,var(--amber),#ffe8a3)}
+.stake-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stake-legend span{font-size:8px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+.playground-shell{display:grid;grid-template-columns:310px 1fr;gap:14px}
+.play-controls{display:grid;gap:9px}
+.play-control{
+  padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)
+}
+.play-control label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:7px}
+.play-control .reading{font-size:19px;color:var(--cyan);font-weight:850}
+.play-note{font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+.network{
+  position:relative;min-height:520px;border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;background:
+    radial-gradient(600px 360px at 50% 48%,rgba(84,231,255,.045),transparent 70%),
+    rgba(6,10,20,.86);
+}
+.network canvas{position:absolute;inset:0;width:100%;height:100%}
+.network-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px
+}
+.net-node{
+  position:absolute;min-width:120px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:13px;background:rgba(9,14,27,.92);backdrop-filter:blur(7px);
+  transform:translate(-50%,-50%);transition:.25s;z-index:3
+}
+.net-node:hover{border-color:rgba(84,231,255,.45);box-shadow:0 0 28px rgba(84,231,255,.12);transform:translate(-50%,-50%) scale(1.04)}
+.net-node b{display:block;font-size:10px}
+.net-node span{display:block;font-size:8px;color:var(--muted);margin-top:4px}
+.net-node .miniheat{margin-top:7px;height:4px;background:rgba(255,255,255,.06);border-radius:9px;overflow:hidden}
+.net-node .miniheat i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .6s}
+.net-center{
+  width:148px;height:148px;border-radius:50%;min-width:148px;padding:0;
+  display:grid;place-items:center;text-align:center;
+  left:50%;top:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(84,231,255,.20),rgba(168,139,255,.09) 55%,rgba(255,255,255,.02));
+  border-color:rgba(84,231,255,.34);box-shadow:0 0 80px rgba(84,231,255,.11),inset 0 0 35px rgba(168,139,255,.10)
+}
+.net-center b{font-size:23px}
+.net-center span{max-width:90px;line-height:1.4}
+.net-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.10);pointer-events:none}
+.net-ring.rA{width:250px;height:250px;animation:spin 24s linear infinite}
+.net-ring.rB{width:390px;height:390px;animation:spin 34s linear infinite reverse}
+.net-pulse{
+  position:absolute;width:8px;height:8px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 16px var(--cyan);pointer-events:none;z-index:4
+}
+.network-legend{
+  position:absolute;left:14px;bottom:12px;right:14px;display:flex;justify-content:space-between;
+  gap:8px;align-items:center;font-size:8px;color:var(--muted);z-index:6
+}
+.network-legend strong{color:var(--text)}
+.impact-ribbon{
+  margin-top:10px;padding:11px 12px;border:1px solid rgba(84,231,255,.18);border-radius:12px;
+  background:linear-gradient(90deg,rgba(84,231,255,.05),rgba(168,139,255,.04));
+  display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap
+}
+.impact-ribbon b{font-size:11px}
+.impact-ribbon span{font-size:9px;color:var(--muted)}
+@media(max-width:900px){
+  .playground-shell{grid-template-columns:1fr}
+  .network{min-height:470px}
+}
+@media(max-width:720px){
+  .stakeholder-matrix{grid-template-columns:110px repeat(3,1fr)}
+  .sm-head,.sm-side,.sm-cell{padding:10px 8px}
+  .sm-cell{min-height:145px}
+  .sm-cell b{font-size:14px}
+  .network{min-height:540px}
+  .net-node{min-width:105px}
+}
+
+
+/* stakeholder disclosure upgrades */
+.disclosure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.disclosure-card{border:1px solid var(--line);border-radius:14px;padding:13px;background:rgba(255,255,255,.02);transition:.25s transform,.25s border-color,.25s box-shadow}.disclosure-card:hover{transform:translateY(-3px);border-color:rgba(84,231,255,.32);box-shadow:0 12px 30px rgba(0,0,0,.22)}.disclosure-card h4{margin:7px 0 5px;font-size:11px}.disclosure-card p{margin:0;font-size:9.5px;color:var(--muted);line-height:1.5}.disclosure-card.full{border-left:3px solid var(--red)}.disclosure-card.partial{border-left:3px solid var(--amber)}.disclosure-card.alt{border-left:3px solid var(--cyan)}.interest-strip{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.interest{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}.interest b{display:block;font-size:10px}.interest span{display:block;margin-top:4px;font-size:8.5px;color:var(--muted);line-height:1.45}.route-tag{display:inline-block;padding:4px 7px;border-radius:999px;font-size:8px;font-weight:800;letter-spacing:.7px}.route-tag.full{color:var(--red);background:rgba(255,111,143,.08);border:1px solid rgba(255,111,143,.25)}.route-tag.partial{color:var(--amber);background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.25)}.route-tag.alt{color:var(--cyan);background:rgba(84,231,255,.08);border:1px solid rgba(84,231,255,.25)}
+@media(max-width:900px){.disclosure-grid,.interest-strip{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div><h1>ATTRIBUTION LAB</h1><p>GENAI × DISCLOSURE × BUSINESS IMPACT</p></div>
+  </div>
+  <nav id="nav"></nav>
+  <button class="nav-btn" onclick="resetLab()">RESET</button>
+</header>
+
+<main>
+<section id="hero" class="hero">
+  <div class="reveal">
+    <div class="eyebrow"><span class="dot"></span> Decision simulation</div>
+    <h2>Who gets the <span>credit</span> when GenAI did the work?</h2>
+    <p>
+      An interactive prototype for a consulting engagement scenario. Move from a real business dilemma
+      into attribution guidelines, internal ramifications, stakeholder consequences, and a live
+      “what-if” playground.
+    </p>
+    <div class="hero-cta">
+      <button class="btn primary" onclick="go('matrix')">Explore the matrix →</button>
+      <button class="btn" onclick="go('playground')">Open playground</button>
+      <button class="btn warn" onclick="go('case')">Start with the case</button>
+    </div>
+  </div>
+  <div class="hero-orbit reveal">
+    <div class="ring r2"></div><div class="ring r1"></div>
+    <div class="orbit-core"><div><div class="mini">Outcome visibility</div><b id="heroScore">47%</b><span>qualified leads</span></div></div>
+    <div class="node n1"><b>Client</b><span>expects accountable value</span></div>
+    <div class="node n2"><b>Team</b><span>deserves fair recognition</span></div>
+    <div class="node n3"><b>GenAI</b><span>accelerates production</span></div>
+    <div class="node n4"><b>Management</b><span>needs defensible attribution</span></div>
+    <div class="node n5"><b>Disclosure</b><span>turns hidden use into governance</span></div>
+    <div class="node n6"><b>Attribution</b><span>connects contribution to credit</span></div>
+  </div>
+</section>
+
+<section id="case">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">01 / Case pulse</div><h2>The dilemma before the guideline</h2></div>
+    <p>The supplied case describes a successful campaign, extensive GenAI use, no formal AI policy, and uncertainty about how much credit the humans should receive.</p>
+  </div>
+  <div class="case-grid">
+    <div class="card reveal"><div class="mini">Observed outcome</div><div class="case-stat cyan" data-count="47">0%</div><h3>Qualified leads increased</h3><div class="small">The campaign exceeded expectations and received industry recognition.</div></div>
+    <div class="card reveal"><div class="mini">AI contribution</div><div class="case-stat amber">EXTENSIVE</div><h3>Content + ideation + analysis</h3><div class="small">The team developed strategy and direction, while GenAI was used extensively for content generation, creative ideation and some market analysis.</div></div>
+    <div class="card reveal"><div class="mini">Governance gap</div><div class="case-stat pink">NONE</div><h3>No formal policy</h3><div class="small">Executives and other departments did not know the extent of GenAI reliance when the campaign was being credited and submitted for awards.</div></div>
+  </div>
+  <div class="card reveal" style="margin-top:14px">
+    <div class="eyebrow">Design principle</div>
+    <h3 style="margin-top:10px">Do not ask only “Was AI used?” — ask “Where, how much, and with what visible business consequence?”</h3>
+    <div class="small">That question becomes the logic underneath the four matrices and the simulation playground.</div>
+  </div>
+</section>
+
+<section id="matrix">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">02 / Attribution matrix</div><h2>Contribution × visibility</h2></div>
+    <p>Click a quadrant to inspect the proposed attribution posture. The labels below are governance design choices for the prototype—not company policy.</p>
+  </div>
+  <div class="matrix-wrap">
+    <div class="matrix reveal">
+      <div></div><div class="axis x">Low GenAI contribution</div><div class="axis x">High GenAI contribution</div>
+      <div class="axis y">High outcome visibility</div>
+      <div class="cell q1 selected" data-q="1"><span class="signal"></span><div class="num">01</div><strong>Human-led, AI-assisted</strong><div class="rule">AI supports drafting or exploration, but human judgment visibly drives the result.</div><span class="badge green">STANDARD ATTRIBUTION</span></div>
+      <div class="cell q2" data-q="2"><span class="signal"></span><div class="num">02</div><strong>AI-amplified, human-owned</strong><div class="rule">AI makes a material contribution to production while humans own the decision, synthesis and final output.</div><span class="badge cyan">DISCLOSE USE</span></div>
+      <div class="axis y">Low outcome visibility</div>
+      <div class="cell q3" data-q="3"><span class="signal"></span><div class="num">03</div><strong>Efficiency layer</strong><div class="rule">AI meaningfully improves speed, volume or workflow economics without being central to the visible outcome.</div><span class="badge amber">INTERNAL LOG</span></div>
+      <div class="cell q4" data-q="4"><span class="signal"></span><div class="num">04</div><strong>AI-led outcome</strong><div class="rule">AI materially shapes the work and its visible outcome; human credit should not imply sole authorship.</div><span class="badge red">EXPLICIT ATTRIBUTION</span></div>
+    </div>
+    <div class="detail reveal" id="matrixDetail">
+      <div class="mini">Selected quadrant</div>
+      <div class="big">Human-led, AI-assisted</div>
+      <span class="badge green">STANDARD ATTRIBUTION</span>
+      <ul>
+        <li>Credit the human/team as the primary owner.</li>
+        <li>Describe AI as an enabling tool where relevant.</li>
+        <li>Escalate disclosure when client or award rules require it.</li>
+        <li>Keep a lightweight usage record for auditability.</li>
+      </ul>
+      <div class="reco"><b>Recommended language:</b><br>“The team developed the strategy and final recommendations, using GenAI to support selected drafting and ideation activities.”</div>
+    </div>
+  </div>
+</section>
+
+<section id="guidelines">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">03 / Attribution guidelines</div><h2>Turn the matrix into a repeatable rule</h2></div>
+    <p>Use contribution intensity, human judgment, and outcome visibility together rather than relying on a binary “AI / no AI” disclosure.</p>
+  </div>
+  <div class="attr-row">
+    <div class="card slider-card reveal">
+      <div class="mini">Contribution dial</div>
+      <div style="display:flex;justify-content:space-between;align-items:end"><div class="value" id="contribVal">72</div><span class="badge cyan">GENAI CONTRIBUTION</span></div>
+      <input id="contrib" type="range" min="0" max="100" value="72" oninput="updateGuideline()">
+      <label><span>Human judgment embedded</span><b id="humanJudgment">68%</b></label>
+      <input id="judgment" type="range" min="0" max="100" value="68" oninput="updateGuideline()">
+      <label><span>Outcome visibility</span><b id="outcomeVal">82%</b></label>
+      <input id="outcome" type="range" min="0" max="100" value="82" oninput="updateGuideline()">
+      <div class="statement" id="guidelineStatement">High AI contribution + high visible outcome → disclose material use and preserve human decision ownership.</div>
+    </div>
+    <div class="card reveal">
+      <div class="mini">Business use examples</div>
+      <div class="example-list">
+        <div class="example"><div class="score" style="color:var(--green)">LOW</div><p><b>Meeting summarisation.</b> AI compresses notes; consultant validates and owns the takeaway.</p></div>
+        <div class="example"><div class="score" style="color:var(--cyan)">MID</div><p><b>Benchmark synthesis.</b> AI structures a large evidence set; consultant selects, interprets and challenges it.</p></div>
+        <div class="example"><div class="score" style="color:var(--amber)">HIGH</div><p><b>Recommendation generation.</b> AI produces candidate strategic options that materially shape the client recommendation.</p></div>
+        <div class="example"><div class="score" style="color:var(--red)">VERY HIGH</div><p><b>Client-facing deliverable generated largely by AI.</b> Human review is real, but authorship should not be represented as entirely human.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ramifications">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">04 / Internal ramifications</div><h2>Attribution changes decisions inside the firm</h2></div>
+    <p>The same AI use can create different ramifications depending on what the output is being used for: award entries, performance reviews, client deliverables, IP claims or internal knowledge assets.</p>
+  </div>
+  <div class="internal">
+    <div class="card reveal">
+      <table class="matrix-table">
+        <thead><tr><th>Decision</th><th>Low disclosure need</th><th>High disclosure need</th></tr></thead>
+        <tbody>
+          <tr><td><b>Client deliverable</b></td><td class="risk-low">Light-touch note</td><td class="risk-high">Explicit material-use disclosure</td></tr>
+          <tr><td><b>Performance review</b></td><td class="risk-low">Human contribution remains primary</td><td class="risk-high">Separate effort from AI-enabled production</td></tr>
+          <tr><td><b>Award submission</b></td><td class="risk-med">Check rules</td><td class="risk-high">Disclose if AI materially shaped credited work</td></tr>
+          <tr><td><b>IP / authorship claim</b></td><td class="risk-low">Human authorship clear</td><td class="risk-high">Review claim language and provenance</td></tr>
+          <tr><td><b>Internal knowledge asset</b></td><td class="risk-low">Usage log</td><td class="risk-med">Record AI role + human verification</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card reveal">
+      <div class="mini">Governance chain</div>
+      <div class="example-list">
+        <div class="example"><div class="score" style="color:var(--cyan)">01</div><p><b>Classify contribution.</b> Where did GenAI influence the work?</p></div>
+        <div class="example"><div class="score" style="color:var(--violet)">02</div><p><b>Classify visibility.</b> Who can see the resulting business outcome?</p></div>
+        <div class="example"><div class="score" style="color:var(--amber)">03</div><p><b>Choose attribution.</b> Human-led, AI-amplified, or AI-led.</p></div>
+        <div class="example"><div class="score" style="color:var(--pink)">04</div><p><b>Trigger ramifications.</b> Disclosure, review, recognition, audit trail.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="stakeholders">
+  <div class="section-head reveal"><div><div class="eyebrow">05 / Stakeholder impact</div><h2>Who needs to know what — and how much?</h2></div><p>Disclosure should not be binary. The route depends on the stakeholder, the materiality of GenAI's contribution and the decision at stake.</p></div>
+  <div class="card reveal">
+    <div class="stakeholder-matrix">
+      <div class="sm-head">Stakeholder ↓ / Interest →</div><div class="sm-head">Trust</div><div class="sm-head">Team competency awareness</div><div class="sm-head">Career progression / recognition</div>
+      <div class="sm-side">CLIENT</div>
+      <div class="sm-cell client"><b id="smClientTrust">0%</b><span>Confidence that the work was represented transparently and accountability remains clear.</span><div class="heat"><i id="smClientTrustBar"></i></div></div>
+      <div class="sm-cell client"><b id="smClientRec">0%</b><span>Understanding of the team's strategic judgement, domain expertise and ability to orchestrate AI.</span><div class="heat"><i id="smClientRecBar"></i></div></div>
+      <div class="sm-cell client"><b id="smClientGov">0%</b><span>Potential influence on future staffing, trust-based work allocation and perceived team capability.</span><div class="heat"><i id="smClientGovBar"></i></div></div>
+      <div class="sm-side">TEAMS</div>
+      <div class="sm-cell team"><b id="smTeamTrust">0%</b><span>Belief that disclosure protects, rather than erases, genuine human contribution.</span><div class="heat"><i id="smTeamTrustBar"></i></div></div>
+      <div class="sm-cell team"><b id="smTeamRec">0%</b><span>Clarity on what competencies were demonstrated: strategy, judgement, validation or AI orchestration.</span><div class="heat"><i id="smTeamRecBar"></i></div></div>
+      <div class="sm-cell team"><b id="smTeamGov">0%</b><span>How attribution affects performance reviews, awards, promotion cases and future role progression.</span><div class="heat"><i id="smTeamGovBar"></i></div></div>
+      <div class="sm-side">MANAGEMENT</div>
+      <div class="sm-cell mgmt"><b id="smMgmtTrust">0%</b><span>Ability to defend claims and maintain trust with clients, leadership and external audiences.</span><div class="heat"><i id="smMgmtTrustBar"></i></div></div>
+      <div class="sm-cell mgmt"><b id="smMgmtRec">0%</b><span>Ability to assess real team capability versus AI-enabled production leverage.</span><div class="heat"><i id="smMgmtRecBar"></i></div></div>
+      <div class="sm-cell mgmt"><b id="smMgmtGov">0%</b><span>Ability to make consistent decisions on disclosure, awards, performance reviews and auditability.</span><div class="heat"><i id="smMgmtGovBar"></i></div></div>
+    </div>
+    <div class="stake-legend"><span>HIGH = stronger disclosure pressure</span><span>MID = contextual / partial disclosure</span><span>LOW = internal logging may be sufficient</span><span>LIVE = linked to playground assumptions</span></div>
+    <div class="interest-strip"><div class="interest"><b>TRUST</b><span>Will the stakeholder believe the representation of how value was created?</span></div><div class="interest"><b>TEAM COMPETENCY AWARENESS</b><span>Can the stakeholder distinguish strategic judgement from AI-enabled production?</span></div><div class="interest"><b>CAREER PROGRESSION</b><span>Will attribution affect awards, reviews, staffing, promotion or future opportunity?</span></div></div>
+  </div>
+  <div class="card reveal" style="margin-top:14px"><div class="mini">Disclosure route by stakeholder</div><div class="disclosure-grid">
+    <div class="disclosure-card full"><span class="route-tag full">FULL DISCLOSURE</span><h4>CLIENT — material AI contribution + visible outcome</h4><p><b>Disclose:</b> the material role GenAI played, what humans decided, reviewed and owned, plus relevant limitations. The goal is trust and accountability.</p></div>
+    <div class="disclosure-card partial"><span class="route-tag partial">PARTIAL DISCLOSURE</span><h4>CLIENT — AI mainly as an enabling layer</h4><p><b>Disclose at the right level:</b> state that GenAI supported selected research, drafting, synthesis or workflow steps without overwhelming the client with operational detail.</p></div>
+    <div class="disclosure-card alt"><span class="route-tag alt">ALTERNATIVE ROUTE</span><h4>CLIENT — low materiality / provenance still useful</h4><p><b>Alternative:</b> provide a methodology or governance note, keep an internal usage record, and answer explicitly if the client asks how the work was produced.</p></div>
+    <div class="disclosure-card full"><span class="route-tag full">FULL DISCLOSURE</span><h4>TEAMS — awards, reviews and promotion-sensitive work</h4><p><b>Disclose:</b> where AI materially contributed, document human competencies: problem framing, judgement, challenge, validation, client leadership and orchestration.</p></div>
+    <div class="disclosure-card partial"><span class="route-tag partial">PARTIAL DISCLOSURE</span><h4>TEAMS — routine AI assistance</h4><p><b>Disclose internally:</b> record meaningful AI assistance while keeping emphasis on the human capability that determined final quality.</p></div>
+    <div class="disclosure-card alt"><span class="route-tag alt">ALTERNATIVE ROUTE</span><h4>TEAMS — competency-based recognition</h4><p><b>Alternative:</b> separate “output produced” from “capability demonstrated” in reviews, so AI-enabled speed does not automatically equal higher individual credit.</p></div>
+    <div class="disclosure-card full"><span class="route-tag full">FULL DISCLOSURE</span><h4>MANAGEMENT — awards, public claims, IP and high-stakes reviews</h4><p><b>Disclose:</b> material AI contribution, provenance and human accountability so award submissions and recognition decisions are defensible.</p></div>
+    <div class="disclosure-card partial"><span class="route-tag partial">PARTIAL DISCLOSURE</span><h4>MANAGEMENT — operational AI use</h4><p><b>Disclose at summary level:</b> classify use, record materiality, identify the human owner and flag exceptions requiring escalation.</p></div>
+    <div class="disclosure-card alt"><span class="route-tag alt">ALTERNATIVE ROUTE</span><h4>MANAGEMENT — internal attribution register</h4><p><b>Alternative:</b> maintain an internal register linking AI contribution, human owner, review evidence and recognition implications, while using case-by-case external disclosure.</p></div>
+  </div></div>
+  <div class="three-grid" style="margin-top:14px"><div class="stake reveal"><div class="icon">◈</div><h3>Client lens</h3><p>“Can I understand who or what materially created this output?”</p><div class="scoreline"><span>Current pressure</span><b id="clientScore">0%</b></div><div class="meter"><i id="clientMeter"></i></div></div><div class="stake reveal"><div class="icon">◎</div><h3>Team lens</h3><p>“Will my strategic judgement and competency still be recognised fairly?”</p><div class="scoreline"><span>Current pressure</span><b id="teamScore">0%</b></div><div class="meter"><i id="teamMeter"></i></div></div><div class="stake reveal"><div class="icon">△</div><h3>Management lens</h3><p>“Can we defend the attribution decision after the fact?”</p><div class="scoreline"><span>Current pressure</span><b id="mgmtScore">0%</b></div><div class="meter"><i id="mgmtMeter"></i></div></div></div>
+</section>
+
+
+<section id="playground">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">06 / Impact playground</div><h2>Change a lever. Watch the network react.</h2></div>
+    <p>Every slider now propagates through a live network. Nodes brighten, weights change, stakeholders update, and the recommended attribution posture moves in real time.</p>
+  </div>
+
+  <div class="playground-shell">
+    <div class="card reveal">
+      <div class="mini">Control room</div>
+      <div class="play-controls">
+        <div class="play-control"><label><span>GenAI contribution</span><span class="reading" id="gRead">72%</span></label><input id="g" type="range" min="0" max="100" value="72" oninput="simulate()"><div class="play-note">How materially AI shapes generation, synthesis or decisions.</div></div>
+        <div class="play-control"><label><span>Outcome visibility</span><span class="reading" id="oRead">82%</span></label><input id="o" type="range" min="0" max="100" value="82" oninput="simulate()"><div class="play-note">How visible and consequential the resulting business outcome is.</div></div>
+        <div class="play-control"><label><span>Human review depth</span><span class="reading" id="rRead">68%</span></label><input id="r" type="range" min="0" max="100" value="68" oninput="simulate()"><div class="play-note">Depth of challenge, validation, interpretation and final ownership.</div></div>
+        <div class="play-control"><label><span>Disclosure quality</span><span class="reading" id="dRead">56%</span></label><input id="d" type="range" min="0" max="100" value="56" oninput="simulate()"><div class="play-note">How clearly AI's material role is documented and communicated.</div></div>
+      </div>
+
+      <div class="impact-ribbon"><div><span>LIVE ATTRIBUTION POSTURE</span><br><b id="livePosture">AI-amplified, human-owned</b></div><div style="text-align:right"><span>RISK</span><br><b id="liveRisk">0%</b></div></div>
+
+      <div class="kpis">
+        <div class="kpi"><b id="speed">0</b><span>Speed uplift</span></div>
+        <div class="kpi"><b id="trust">0</b><span>Trust index</span></div>
+        <div class="kpi"><b id="fair">0</b><span>Fairness index</span></div>
+        <div class="kpi"><b id="risk">0</b><span>Attribution risk</span></div>
+        <div class="kpi"><b id="recognition">0</b><span>Recognition clarity</span></div>
+        <div class="kpi"><b id="value">0</b><span>Net business value</span></div>
+      </div>
+      <div class="statement" id="playSummary"></div>
+    </div>
+
+    <div class="network reveal">
+      <div class="network-grid"></div>
+      <canvas id="networkCanvas"></canvas>
+      <div class="net-ring rA"></div><div class="net-ring rB"></div>
+      <div class="net-node" id="nn-ai" style="left:15%;top:27%"><b>GENAI USE</b><span>contribution</span><div class="miniheat"><i></i></div></div>
+      <div class="net-node" id="nn-human" style="left:15%;top:73%"><b>HUMAN ROLE</b><span>judgement + review</span><div class="miniheat"><i></i></div></div>
+      <div class="net-node net-center" id="nn-attr"><div><b>ATTRIBUTION</b><span>classification + disclosure</span></div></div>
+      <div class="net-node" id="nn-client" style="left:84%;top:22%"><b>CLIENT</b><span>trust + confidence</span><div class="miniheat"><i></i></div></div>
+      <div class="net-node" id="nn-team" style="left:84%;top:50%"><b>TEAMS</b><span>recognition + fairness</span><div class="miniheat"><i></i></div></div>
+      <div class="net-node" id="nn-mgmt" style="left:84%;top:78%"><b>MANAGEMENT</b><span>governance + risk</span><div class="miniheat"><i></i></div></div>
+      <div class="net-pulse" id="netPulse"></div>
+      <div class="network-legend"><span>FLOW INTENSITY = <strong>business sensitivity</strong></span><span>Brighter = stronger cascade</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="protocol">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">07 / Final output</div><h2>A simple attribution protocol</h2></div>
+    <p>Use the prototype as the “story” of the presentation: dilemma → classification → attribution → internal ramifications → stakeholder impact → quantified what-if.</p>
+  </div>
+  <div class="three-grid">
+    <div class="card reveal"><span class="badge cyan">RULE 01</span><h3 style="margin-top:10px">Describe contribution, not just tool use</h3><div class="small">“AI was used” is weak. “AI materially shaped the first-draft analysis and option set” is decision-useful.</div></div>
+    <div class="card reveal"><span class="badge green">RULE 02</span><h3 style="margin-top:10px">Preserve human decision ownership</h3><div class="small">Attribution should recognise strategy, judgement, validation, challenge and final accountability—not merely manual effort.</div></div>
+    <div class="card reveal"><span class="badge amber">RULE 03</span><h3 style="margin-top:10px">Escalate when visibility or stakes rise</h3><div class="small">Awards, client-facing claims, performance reviews and IP-sensitive outputs should trigger stronger disclosure and provenance.</div></div>
+  </div>
+  <div class="card reveal" style="margin-top:14px;text-align:center;padding:25px">
+    <div class="mini">One-line closing message</div>
+    <div style="font-size:22px;letter-spacing:-.6px;margin-top:8px"><b>Attribution should follow the materiality of AI’s contribution and the visibility of the business outcome.</b></div>
+  </div>
+</section>
+
+<div class="footer">
+  Prototype content is an illustrative governance framework for academic/class discussion. The supplied Harvard Business School Quick Case is fictitious and asks what the leader should do; this prototype translates that dilemma into an interactive attribution system rather than claiming a real consulting firm's internal policy.
+</div>
+</main>
+
+<script>
+const sections=["hero","case","matrix","guidelines","ramifications","stakeholders","playground","protocol"];
+const labels=["Overview","Case","2×2 Matrix","Guidelines","Ramifications","Stakeholders","Playground","Protocol"];
+const nav=document.getElementById('nav');
+labels.forEach((l,i)=>{
+  const b=document.createElement('button'); b.className='nav-btn'; b.textContent=l;
+  b.onclick=()=>go(sections[i]); nav.appendChild(b);
+});
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+function resetLab(){
+  ['g','o','r','d'].forEach((id,i)=>document.getElementById(id).value=[72,82,68,56][i]);
+  ['contrib','outcome','judgment'].forEach((id,i)=>document.getElementById(id).value=[72,82,68][i]);
+  simulate(); updateGuideline(); window.scrollTo({top:0,behavior:'smooth'});
+}
+const observer=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)e.target.classList.add('show');
+}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(x=>observer.observe(x));
+const countObserver=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting||e.target.dataset.done)return;
+  e.target.dataset.done='1'; let n=0, target=+e.target.dataset.count;
+  const t=setInterval(()=>{n=Math.min(target,n+Math.ceil(target/18)); e.target.textContent=n+'%'; if(n>=target)clearInterval(t)},38);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(x=>countObserver.observe(x));
+
+const qInfo={
+  1:{title:"Human-led, AI-assisted",badge:"STANDARD ATTRIBUTION",cls:"green",body:[
+    "Credit the human/team as primary owner.",
+    "Describe AI as an enabling tool where relevant.",
+    "Escalate disclosure if client or award rules require it.",
+    "Keep a lightweight usage record."
+  ],rec:"“The team developed the strategy and final recommendations, using GenAI to support selected drafting and ideation activities.”"},
+  2:{title:"AI-amplified, human-owned",badge:"DISCLOSE USE",cls:"cyan",body:[
+    "AI materially contributes to production or synthesis.",
+    "Humans retain decision ownership and final validation.",
+    "Disclose material GenAI use to the relevant stakeholder.",
+    "Separate strategic judgement from production volume."
+  ],rec:"“GenAI materially supported analysis and content development; the team evaluated, challenged and approved the final output.”"},
+  3:{title:"Efficiency layer",badge:"INTERNAL LOG",cls:"amber",body:[
+    "AI mainly changes speed, scale or workflow economics.",
+    "Visible client outcome is not primarily AI-shaped.",
+    "Retain an internal usage record.",
+    "Use stronger disclosure only when materiality or rules demand it."
+  ],rec:"“GenAI was used as a productivity layer for selected internal workflow steps.”"},
+  4:{title:"AI-led outcome",badge:"EXPLICIT ATTRIBUTION",cls:"red",body:[
+    "AI materially shapes both creation and visible outcome.",
+    "Avoid implying sole human authorship.",
+    "Use explicit attribution for relevant client, award or public contexts.",
+    "Require stronger provenance and review evidence."
+  ],rec:"“GenAI materially shaped the work product; the team directed the workflow, verified outputs and retained final accountability.”"}
+};
+document.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.cell').forEach(x=>x.classList.remove('selected')); c.classList.add('selected');
+  const d=qInfo[c.dataset.q];
+  document.getElementById('matrixDetail').innerHTML=`
+    <div class="mini">Selected quadrant</div>
+    <div class="big">${d.title}</div>
+    <span class="badge ${d.cls}">${d.badge}</span>
+    <ul>${d.body.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="reco"><b>Recommended language:</b><br>${d.rec}</div>`;
+});
+
+function getGuideline(c,o,j){
+  if(c>70 && o>70 && j<55) return ["AI-led outcome", "High materiality + high visibility + weak review → explicit attribution, stronger disclosure, provenance log."];
+  if(c>65 && o>55) return ["AI-amplified, human-owned", "Material AI contribution with visible outcome → disclose use and show human judgement clearly."];
+  if(c>45 && o<50) return ["Efficiency layer", "AI materially improves production economics but visible outcome is less directly AI-shaped → internal logging."];
+  return ["Human-led, AI-assisted", "Human judgement remains dominant → standard attribution with targeted disclosure where required."];
+}
+function updateGuideline(){
+  const c=+document.getElementById('contrib').value,o=+document.getElementById('outcome').value,j=+document.getElementById('judgment').value;
+  document.getElementById('contribVal').textContent=c;
+  document.getElementById('outcomeVal').textContent=o+"%";
+  document.getElementById('humanJudgment').textContent=j+"%";
+  const [t,s]=getGuideline(c,o,j);
+  document.getElementById('guidelineStatement').innerHTML=`<b>${t}:</b> ${s}`;
+}
+function pct(x){return Math.round(x);}
+
+let networkState = {g:72,o:82,r:68,d:56};
+
+function simulate(){
+  const g=+document.getElementById('g').value,o=+document.getElementById('o').value,r=+document.getElementById('r').value,d=+document.getElementById('d').value;
+  networkState={g,o,r,d};
+
+  document.getElementById('gRead').textContent=g+"%";
+  document.getElementById('oRead').textContent=o+"%";
+  document.getElementById('rRead').textContent=r+"%";
+  document.getElementById('dRead').textContent=d+"%";
+
+  const speed=pct(20 + g*.62);
+  const trust=pct(Math.max(0,48 + o*.24 + d*.36 - g*.13 + r*.10));
+  const fair=pct(Math.max(0,38 + r*.36 + d*.27 - g*.08));
+  const risk=pct(Math.min(100,12 + g*.46 + o*.18 - r*.26 - d*.34));
+  const recog=pct(Math.max(0,38 + r*.28 + d*.40 - Math.max(0,g-65)*.18));
+  const value=pct(Math.max(0,44 + g*.32 + r*.15 + d*.18 - risk*.17));
+
+  for(const [id,v] of [["speed",speed],["trust",trust],["fair",fair],["risk",risk],["recognition",recog],["value",value]])
+    document.getElementById(id).textContent=v;
+
+  const [title,_]=getGuideline(g,o,r);
+  document.getElementById('livePosture').textContent=title;
+  document.getElementById('liveRisk').textContent=risk+"%";
+  document.getElementById('playSummary').innerHTML =
+    `<b>${title}</b> — AI contribution is ${g}%, outcome visibility is ${o}%, human review is ${r}% and disclosure quality is ${d}%. ` +
+    `The live network now weights stakeholder consequences from these assumptions.`;
+
+  // Existing summary meters.
+  const clientP = pct(o*.55+(100-d)*.45);
+  const teamP = pct(r*.58+d*.42);
+  const mgmtP = pct(r*.28+d*.42+g*.30);
+  document.getElementById('clientMeter').style.width=clientP+"%";
+  document.getElementById('teamMeter').style.width=teamP+"%";
+  document.getElementById('mgmtMeter').style.width=mgmtP+"%";
+  document.getElementById('clientScore').textContent=clientP+"%";
+  document.getElementById('teamScore').textContent=teamP+"%";
+  document.getElementById('mgmtScore').textContent=mgmtP+"%";
+
+  // Stakeholder matrix — nine cells move together with the playground.
+  const sm = {
+    smClientTrust:pct(.62*o+.38*d),
+    smClientRec:pct(.48*r+.32*d+.20*(100-risk)),
+    smClientGov:pct(.30*d+.30*r+.40*(100-risk)),
+    smTeamTrust:pct(.58*r+.42*d),
+    smTeamRec:pct(.68*r+.22*d+.10*(100-risk)),
+    smTeamGov:pct(.30*r+.45*d+.25*(100-risk)),
+    smMgmtTrust:pct(.38*d+.22*r+.40*(100-risk)),
+    smMgmtRec:pct(.58*r+.22*d+.20*(100-risk)),
+    smMgmtGov:pct(.30*r+.38*d+.32*g)
+  };
+  Object.entries(sm).forEach(([id,val])=>{
+    document.getElementById(id).textContent=val+"%";
+    document.getElementById(id+"Bar").style.width=Math.max(0,Math.min(100,val))+"%";
+  });
+
+  renderNetwork({g,o,r,d,speed,trust,fair,risk,recog,value});
+}
+
+function nodeCenter(id){
+  const n=document.getElementById(id), wrap=n.parentElement.getBoundingClientRect(), b=n.getBoundingClientRect();
+  return {x:(b.left+b.width/2)-wrap.left, y:(b.top+b.height/2)-wrap.top};
+}
+function renderNetwork(m){
+  const canvas=document.getElementById('networkCanvas'), wrap=canvas.parentElement;
+  const rect=wrap.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  canvas.width=rect.width*dpr; canvas.height=rect.height*dpr;
+  const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,rect.width,rect.height);
+
+  const ids=['nn-ai','nn-human','nn-attr','nn-client','nn-team','nn-mgmt'];
+  const p={};ids.forEach(id=>p[id]=nodeCenter(id));
+  const pulse=(a,b,intensity,color)=>{
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(p[a].x,p[a].y);
+    const mx=(p[a].x+p[b].x)/2,my=(p[a].y+p[b].y)/2;
+    ctx.quadraticCurveTo(mx,my,p[b].x,p[b].y);
+    ctx.strokeStyle=color;ctx.lineWidth=1+intensity/30;ctx.globalAlpha=.15+intensity/130;ctx.setLineDash([5,9]);
+    ctx.shadowBlur=10;ctx.shadowColor=color;ctx.stroke();ctx.restore();
+  };
+  const cyan='rgb(84,231,255)', violet='rgb(168,139,255)', pink='rgb(255,118,200)', green='rgb(72,224,165)', amber='rgb(255,200,87)';
+  pulse('nn-ai','nn-attr',m.g,cyan); pulse('nn-human','nn-attr',m.r,green);
+  pulse('nn-attr','nn-client',Math.round((m.o+m.d)/2),cyan);
+  pulse('nn-attr','nn-team',Math.round((m.r+m.d)/2),green);
+  pulse('nn-attr','nn-mgmt',Math.round((m.g+m.r+m.d)/3),amber);
+
+  // Moving dots along representative paths.
+  const paths=[['nn-ai','nn-attr',cyan],['nn-human','nn-attr',green],['nn-attr','nn-client',cyan],['nn-attr','nn-team',violet],['nn-attr','nn-mgmt',amber]];
+  const t=(Date.now()%3400)/3400;
+  paths.forEach(([a,b,c],i)=>{
+    const tt=(t+i*.17)%1, x=p[a].x+(p[b].x-p[a].x)*tt, y=p[a].y+(p[b].y-p[a].y)*tt;
+    ctx.save();ctx.fillStyle=c;ctx.shadowBlur=14;ctx.shadowColor=c;ctx.beginPath();ctx.arc(x,y,3.1,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  updateNodeHeat('nn-ai',m.g); updateNodeHeat('nn-human',m.r);
+  updateNodeHeat('nn-client',Math.round((m.o+m.d)/2));
+  updateNodeHeat('nn-team',Math.round((m.r+m.d)/2));
+  updateNodeHeat('nn-mgmt',Math.round((m.g+m.r+m.d)/3));
+  updateNodeHeat('nn-attr',Math.round((m.g+m.o+m.r+m.d)/4));
+
+  document.getElementById('netPulse').style.left=(8+((m.risk||0)*.84))+"%";
+  document.getElementById('netPulse').style.top=(89-(m.trust||0)*.30)+"%";
+}
+function updateNodeHeat(id,val){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const bar=el.querySelector('.miniheat i');
+  if(bar)bar.style.width=Math.max(0,Math.min(100,val))+"%";
+  const center=id==='nn-attr';
+  el.style.borderColor=center ? `rgba(84,231,255,${0.18+val/280})` : 'rgba(255,255,255,.12)';
+  if(center)el.style.boxShadow=`0 0 ${18+val*.55}px rgba(84,231,255,${.06+val/420})`;
+}
+window.addEventListener('resize',()=>renderNetwork({
+  ...networkState,
+  speed:0,trust:0,fair:0,risk:0,recog:0,value:0
+}));
+setInterval(()=>renderNetwork({
+  ...networkState,
+  speed:20 + networkState.g*.62,
+  trust:48 + networkState.o*.24 + networkState.d*.36 - networkState.g*.13 + networkState.r*.10,
+  fair:38 + networkState.r*.36 + networkState.d*.27 - networkState.g*.08,
+  risk:12 + networkState.g*.46 + networkState.o*.18 - networkState.r*.26 - networkState.d*.34,
+  recog:38 + networkState.r*.28 + networkState.d*.40,
+  value:44 + networkState.g*.32 + networkState.r*.15 + networkState.d*.18
+}),80);
+
+document.querySelectorAll('.matrix .cell').forEach(cell=>{
+  cell.addEventListener('mousemove',e=>{
+    const r=cell.getBoundingClientRect();
+    cell.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    cell.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+updateGuideline();simulate();
+
+for(let i=0;i<24;i++){
+  const p=document.createElement('div');p.className='particle';
+  p.style.left=(Math.random()*100)+'%';p.style.top=(60+Math.random()*60)+'vh';
+  p.style.setProperty('--dx',(Math.random()*180-90)+'px');
+  p.style.animationDuration=(9+Math.random()*14)+'s';
+  p.style.animationDelay=(-Math.random()*14)+'s';
+  document.body.appendChild(p);
+}
+</script>
+</body>
+</html>
